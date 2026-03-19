@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Queue Status | SkipTheLine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="glass-nav">
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">
+                    <i class="fas fa-bolt"></i> SkipTheLine
+                </a>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="booking.html">Book Now</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                    <li id="auth-link"></li>
+                </ul>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container section-padding animate-fade">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h1 style="font-size: 2.5rem;">Live <span class="gradient-text">Queue Status</span></h1>
+            <p style="color: var(--text-muted);">Real-time tracking of current tokens across all services.</p>
+        </div>
+
+        <div id="queue-grid" class="grid grid-3">
+            <!-- Dynamic Queue Cards -->
+        </div>
+
+        <!-- Detailed Status (If ID provided in URL) -->
+        <div id="detailed-status" class="glass animate-fade" style="display: none; margin-top: 50px; padding: 40px; text-align: center;">
+            <h2 id="det-service-name">Service Name</h2>
+            <div style="margin: 30px 0;">
+                <div style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase;">Now Serving</div>
+                <div id="det-current-token" style="font-size: 6rem; font-weight: 800; color: var(--primary);">#--</div>
+            </div>
+            <div class="grid grid-3" style="max-width: 600px; margin: 0 auto; gap: 20px;">
+                <div style="padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">WAITING</div>
+                    <div id="det-total-waiting" style="font-size: 1.5rem; font-weight: 600;">--</div>
+                </div>
+                <div style="padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">LAST TOKEN</div>
+                    <div id="det-last-token" style="font-size: 1.5rem; font-weight: 600;">--</div>
+                </div>
+                <div style="padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">EST. WAIT</div>
+                    <div id="det-est-wait" style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">-- mins</div>
+                </div>
+            </div>
+            <a href="booking.html" class="btn btn-primary" style="margin-top: 40px;">Join the Queue</a>
+        </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function renderQueue() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const detailId = urlParams.get('id');
+            const services = Storage.getServices();
+            const grid = document.getElementById('queue-grid');
+            
+            if (detailId) {
+                grid.style.display = 'none';
+                document.getElementById('detailed-status').style.display = 'block';
+                const svc = services.find(s => s.id === detailId);
+                const status = Storage.getQueueStatus(detailId);
+                
+                document.getElementById('det-service-name').innerText = svc.name;
+                document.getElementById('det-current-token').innerText = `#${status.currentToken}`;
+                document.getElementById('det-total-waiting').innerText = status.totalWaiting;
+                document.getElementById('det-last-token').innerText = status.lastToken;
+                document.getElementById('det-est-wait').innerText = `${status.totalWaiting * svc.waitPerToken} mins`;
+            } else {
+                grid.style.display = 'grid';
+                document.getElementById('detailed-status').style.display = 'none';
+                grid.innerHTML = services.map(s => {
+                    const status = Storage.getQueueStatus(s.id);
+                    return `
+                        <div class="glass animate-fade" style="padding: 30px; text-align: center;">
+                            <h3 style="margin-bottom: 20px;">${s.name}</h3>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Current Token</div>
+                            <div style="font-size: 3rem; font-weight: 800; color: var(--primary); margin: 10px 0;">#${status.currentToken}</div>
+                            <div style="color: var(--text-muted); margin-bottom: 20px;">Waiting: ${status.totalWaiting}</div>
+                            <a href="queue.html?id=${s.id}" class="btn btn-outline" style="font-size: 0.8rem;">View Full Details</a>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        renderQueue();
+        setInterval(renderQueue, 3000); // Fast refresh for live look
+    </script>
+</body>
+</html>

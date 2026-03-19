@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | SkipTheLine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="glass-nav">
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">
+                    <i class="fas fa-bolt"></i> SkipTheLine
+                </a>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="queue.html">Queue Status</a></li>
+                    <li><a href="booking.html" class="btn btn-primary" style="margin: 0; padding: 10px 20px;">Book New Token</a></li>
+                    <li><a href="#" id="logout-btn" style="color: var(--accent);"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container section-padding animate-fade">
+        <div style="margin-bottom: 40px;">
+            <h1 id="welcome-msg" style="font-size: 2.5rem;">Hello, <span class="gradient-text user-name">User</span>!</h1>
+            <p style="color: var(--text-muted);">Welcome to your queue dashboard. Here you can track your active tokens.</p>
+        </div>
+
+        <!-- Global Stats -->
+        <div class="grid grid-3" style="margin-bottom: 50px;">
+            <div class="glass stat-card">
+                <div class="stat-label">Active Tokens</div>
+                <div id="active-count" class="stat-val gradient-text">0</div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Tokens currently in queue</p>
+            </div>
+            <div class="glass stat-card">
+                <div class="stat-label">Estimated Wait</div>
+                <div id="total-wait" class="stat-val">0 <span style="font-size: 1rem;">mins</span></div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Total approximate waiting time</p>
+            </div>
+            <div class="glass stat-card">
+                <div class="stat-label">Completed</div>
+                <div id="completed-count" class="stat-val">0</div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Total visits completed</p>
+            </div>
+        </div>
+
+        <!-- Active Bookings List -->
+        <h2 style="margin-bottom: 25px;">Your <span class="gradient-text">Active Tokens</span></h2>
+        <div id="active-bookings" class="grid grid-2">
+            <!-- Dynamic Content -->
+            <div class="glass" style="padding: 40px; text-align: center; grid-column: 1 / -1;">
+                <p style="color: var(--text-muted); margin-bottom: 20px;">You don't have any active tokens yet.</p>
+                <a href="booking.html" class="btn btn-outline">Book Your First Token</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const user = Storage.getCurrentUser();
+        if (!user) {
+            window.location.href = 'auth.html';
+        }
+
+        document.querySelectorAll('.user-name').forEach(el => el.innerText = user.name);
+
+        function renderDashboard() {
+            const bookings = Storage.getBookings().filter(b => b.userEmail === user.email);
+            const active = bookings.filter(b => b.status === 'waiting');
+            const completed = bookings.filter(b => b.status === 'completed');
+
+            document.getElementById('active-count').innerText = active.length;
+            document.getElementById('completed-count').innerText = completed.length;
+
+            const container = document.getElementById('active-bookings');
+            if (active.length > 0) {
+                container.innerHTML = '';
+                let totalWait = 0;
+
+                active.forEach(booking => {
+                    const status = Storage.getQueueStatus(booking.serviceId);
+                    const position = booking.tokenNumber - status.currentToken;
+                    const service = Storage.getServices().find(s => s.id === booking.serviceId);
+                    const waitTime = position > 0 ? position * service.waitPerToken : 0;
+                    totalWait += waitTime;
+
+                    const card = document.createElement('div');
+                    card.className = 'glass animate-fade';
+                    card.style.padding = '25px';
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h3 style="color: var(--primary);">${service.name}</h3>
+                                <p style="font-size: 0.9rem; color: var(--text-muted);">${service.type}</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Token #</div>
+                                <div style="font-size: 1.5rem; font-weight: 800;">${booking.tokenNumber}</div>
+                            </div>
+                        </div>
+                        <div style="margin: 20px 0; padding: 15px; background: rgba(0,242,254,0.05); border-radius: 10px; border-left: 4px solid var(--primary);">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Status:</span>
+                                <span style="font-weight: 600;">${position === 0 ? 'Your Turn!' : (position < 2 ? 'Almost There' : 'In Queue')}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                                <span>Est. Wait:</span>
+                                <span style="color: var(--primary); font-weight: 600;">${waitTime} mins</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline" style="flex: 1; font-size: 0.8rem; padding: 8px;" onclick="cancelBooking('${booking.id}')">Cancel</button>
+                            <a href="queue.html?id=${service.id}" class="btn btn-primary" style="flex: 1; font-size: 0.8rem; padding: 8px; justify-content: center;">Live Status</a>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                document.getElementById('total-wait').innerHTML = `${totalWait} <span style="font-size: 1rem;">mins</span>`;
+            }
+        }
+
+        window.cancelBooking = (id) => {
+            if (confirm('Are you sure you want to cancel this booking?')) {
+                Storage.updateBookingStatus(id, 'cancelled');
+                renderDashboard();
+            }
+        };
+
+        document.getElementById('logout-btn').onclick = () => {
+            Storage.logout();
+            window.location.href = 'index.html';
+        };
+
+        renderDashboard();
+        // Simulation: Refresh every 5 seconds to show "live" updates
+        setInterval(renderDashboard, 5000);
+    </script>
+</body>
+</html>

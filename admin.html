@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | SkipTheLine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="glass-nav">
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">
+                    <i class="fas fa-bolt"></i> SkipTheLine Admin
+                </a>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">View Site</a></li>
+                    <li><a href="queue.html">Public Queue</a></li>
+                    <li><a href="#" id="admin-logout" style="color: var(--accent);"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container section-padding animate-fade">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <div>
+                <h1 style="font-size: 2.5rem;">Queue <span class="gradient-text">Management</span></h1>
+                <p style="color: var(--text-muted);">Manage your service queues and call tokens.</p>
+            </div>
+            <div class="glass" style="padding: 10px 20px; border-radius: 12px; display: flex; align-items: center; gap: 10px;">
+                <span id="queue-status-badge" style="width: 12px; height: 12px; border-radius: 50%; background: #4ade80;"></span>
+                <span id="queue-status-text">Active</span>
+                <button onclick="toggleQueue()" class="btn btn-outline" style="padding: 5px 15px; font-size: 0.8rem; margin-left: 10px;" id="toggle-btn">Pause</button>
+            </div>
+        </div>
+
+        <!-- Service Picker for Admin -->
+        <div style="margin-bottom: 30px;">
+            <label style="color: var(--text-muted); margin-bottom: 5px; display: block;">Manage Service:</label>
+            <select id="admin-service-select" onchange="renderAdminDashboard()" style="max-width: 300px;">
+                <!-- Dynamic Options -->
+            </select>
+        </div>
+
+        <!-- Admin Stats -->
+        <div class="grid grid-3" style="margin-bottom: 50px;">
+            <div class="glass stat-card">
+                <div class="stat-label">Currently Serving</div>
+                <div id="adm-current-token" class="stat-val gradient-text">#0</div>
+                <p id="adm-current-user" style="font-size: 0.8rem; color: var(--text-muted);">No one is being served</p>
+            </div>
+            <div class="glass stat-card">
+                <div class="stat-label">Waiting Users</div>
+                <div id="adm-waiting-count" class="stat-val">0</div>
+                <div style="display: flex; gap: 5px; margin-top: 10px;">
+                    <button onclick="callNext()" class="btn btn-primary" style="flex: 1; padding: 10px; font-size: 0.9rem;">Call Next <i class="fas fa-bullhorn"></i></button>
+                </div>
+            </div>
+            <div class="glass stat-card">
+                <div class="stat-label">Total Completed</div>
+                <div id="adm-completed-count" class="stat-val">0</div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Tokens served today</p>
+            </div>
+        </div>
+
+        <!-- Waiting List Table -->
+        <div class="glass" style="padding: 30px; overflow-x: auto;">
+            <h2 style="margin-bottom: 25px;">Waiting <span class="gradient-text">List</span></h2>
+            <table style="width: 100%; border-collapse: collapse; color: white; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                        <th style="padding: 15px;">Token #</th>
+                        <th style="padding: 15px;">User Email</th>
+                        <th style="padding: 15px;">Slot</th>
+                        <th style="padding: 15px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="waiting-list-body">
+                    <!-- Dynamic List -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Simple Admin Check (For simulation)
+        const user = Storage.getCurrentUser();
+        // In a real app, we'd check for admin role
+        
+        let isPaused = false;
+
+        function initAdmin() {
+            const services = Storage.getServices();
+            const select = document.getElementById('admin-service-select');
+            select.innerHTML = services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            renderAdminDashboard();
+        }
+
+        function renderAdminDashboard() {
+            const serviceId = document.getElementById('admin-service-select').value;
+            const status = Storage.getQueueStatus(serviceId);
+            const bookings = Storage.getBookings().filter(b => b.serviceId === serviceId);
+            const waiting = bookings.filter(b => b.status === 'waiting');
+            const completed = bookings.filter(b => b.status === 'completed');
+
+            document.getElementById('adm-current-token').innerText = `#${status.currentToken}`;
+            document.getElementById('adm-waiting-count').innerText = waiting.length;
+            document.getElementById('adm-completed-count').innerText = completed.length;
+
+            // Find current user being served
+            const currentObj = waiting.find(b => b.tokenNumber === status.currentToken);
+            document.getElementById('adm-current-user').innerText = currentObj ? `Serving: ${currentObj.userEmail}` : 'No one is being served';
+
+            const listBody = document.getElementById('waiting-list-body');
+            if (waiting.length === 0) {
+                listBody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px; color: var(--text-muted);">No users in queue</td></tr>';
+            } else {
+                listBody.innerHTML = waiting.map(b => `
+                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                        <td style="padding: 15px; font-weight: 800; color: var(--primary);">#${b.tokenNumber}</td>
+                        <td style="padding: 15px;">${b.userEmail}</td>
+                        <td style="padding: 15px;">${b.slot}</td>
+                        <td style="padding: 15px;">
+                            <button onclick="callSpecific('${b.id}')" class="btn btn-primary" style="padding: 5px 15px; font-size: 0.7rem;">Call Now</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        window.callNext = () => {
+            const serviceId = document.getElementById('admin-service-select').value;
+            const waiting = Storage.getBookings().filter(b => b.serviceId === serviceId && b.status === 'waiting');
+            
+            if (waiting.length === 0) {
+                alert('No users waiting in queue!');
+                return;
+            }
+
+            // Mark the first waiting as completed (or serving)
+            // In this simple simulation, we'll mark current as completed and move to next
+            const nextBooking = waiting[0];
+            Storage.updateBookingStatus(nextBooking.id, 'completed');
+            
+            // Notification simulation for the user
+            alert(`Calling Token #${nextBooking.tokenNumber}!`);
+            
+            renderAdminDashboard();
+        };
+
+        window.callSpecific = (id) => {
+            Storage.updateBookingStatus(id, 'completed');
+            renderAdminDashboard();
+        };
+
+        window.toggleQueue = () => {
+            isPaused = !isPaused;
+            const badge = document.getElementById('queue-status-badge');
+            const statusText = document.getElementById('queue-status-text');
+            const btn = document.getElementById('toggle-btn');
+
+            if (isPaused) {
+                badge.style.background = '#ef4444';
+                statusText.innerText = 'Paused';
+                btn.innerText = 'Resume';
+            } else {
+                badge.style.background = '#4ade80';
+                statusText.innerText = 'Active';
+                btn.innerText = 'Pause';
+            }
+        };
+
+        document.getElementById('admin-logout').onclick = () => {
+            window.location.href = 'index.html';
+        };
+
+        initAdmin();
+        setInterval(renderAdminDashboard, 5000);
+    </script>
+</body>
+</html>

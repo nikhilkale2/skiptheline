@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Token | SkipTheLine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .service-option {
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+        .service-option:hover {
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+        .service-option.selected {
+            border-color: var(--primary);
+            background: rgba(0, 242, 254, 0.1);
+        }
+        .slot-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .slot-btn:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+        .slot-btn.selected {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+    </style>
+</head>
+<body>
+    <header class="glass-nav">
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">
+                    <i class="fas fa-bolt"></i> SkipTheLine
+                </a>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="queue.html">Queue Status</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                    <li id="auth-link"></li>
+                </ul>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container section-padding animate-fade">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="font-size: 2.5rem;">Book a <span class="gradient-text">Virtual Token</span></h1>
+            <p style="color: var(--text-muted);">Select a service and your preferred time slot to skip the line.</p>
+        </div>
+
+        <div class="grid grid-2" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px;">
+            <!-- Service Selection -->
+            <div class="glass" style="padding: 30px;">
+                <h2 style="margin-bottom: 25px;">1. Select <span class="gradient-text">Service</span></h2>
+                <div id="services-list" class="grid grid-2">
+                    <!-- Dynamic Services -->
+                </div>
+            </div>
+
+            <!-- Booking Details -->
+            <div class="glass" style="padding: 30px;">
+                <h2 style="margin-bottom: 25px;">2. Choose <span class="gradient-text">Slot</span></h2>
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="booking-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Time Slot</label>
+                        <div id="slots-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button type="button" class="slot-btn" onclick="selectSlot(this, '09:00 AM')">09:00 AM</button>
+                            <button type="button" class="slot-btn" onclick="selectSlot(this, '10:30 AM')">10:30 AM</button>
+                            <button type="button" class="slot-btn" onclick="selectSlot(this, '12:00 PM')">12:00 PM</button>
+                            <button type="button" class="slot-btn" onclick="selectSlot(this, '02:30 PM')">02:30 PM</button>
+                            <button type="button" class="slot-btn" onclick="selectSlot(this, '04:00 PM')">04:00 PM</button>
+                            <button type="button" class="slot-btn" onclick="selectSlot(this, '05:30 PM')">05:30 PM</button>
+                        </div>
+                    </div>
+                    
+                    <div id="wait-estimate" style="margin: 20px 0; padding: 15px; background: rgba(0,242,254,0.05); border-radius: 10px; display: none;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Estimated Wait Time</div>
+                        <div id="est-minutes" style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">15 mins</div>
+                        <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 5px;">Based on current queue traffic.</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 20px;">Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const user = Storage.getCurrentUser();
+        if (!user) window.location.href = 'auth.html';
+
+        const services = Storage.getServices();
+        let selectedServiceId = null;
+        let selectedSlot = null;
+
+        function renderServices() {
+            const list = document.getElementById('services-list');
+            list.innerHTML = services.map(s => `
+                <div class="glass service-option" onclick="selectService('${s.id}')" id="svc-${s.id}" style="padding: 20px;">
+                    <i class="fas fa-${getIcon(s.type)}" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 10px;"></i>
+                    <h4 style="font-size: 1rem;">${s.name}</h4>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">${s.type}</p>
+                </div>
+            `).join('');
+        }
+
+        function getIcon(type) {
+            if (type === 'Hospital') return 'hospital-user';
+            if (type === 'Bank') return 'university';
+            if (type === 'Salon') return 'scissors';
+            return 'building';
+        }
+
+        window.selectService = (id) => {
+            selectedServiceId = id;
+            document.querySelectorAll('.service-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`svc-${id}`).classList.add('selected');
+            
+            // Show estimate
+            const status = Storage.getQueueStatus(id);
+            const svc = services.find(s => s.id === id);
+            document.getElementById('wait-estimate').style.display = 'block';
+            document.getElementById('est-minutes').innerText = `${status.totalWaiting * svc.waitPerToken} mins`;
+        };
+
+        window.selectSlot = (btn, time) => {
+            selectedSlot = time;
+            document.querySelectorAll('.slot-btn').forEach(el => el.classList.remove('selected'));
+            btn.classList.add('selected');
+        };
+
+        document.getElementById('booking-form').onsubmit = (e) => {
+            e.preventDefault();
+            const date = document.getElementById('booking-date').value;
+
+            if (!selectedServiceId) {
+                alert('Please select a service');
+                return;
+            }
+            if (!selectedSlot) {
+                alert('Please select a time slot');
+                return;
+            }
+
+            const status = Storage.getQueueStatus(selectedServiceId);
+            const tokenNumber = status.lastToken + 1;
+
+            const booking = {
+                id: Date.now().toString(),
+                userEmail: user.email,
+                serviceId: selectedServiceId,
+                date,
+                slot: selectedSlot,
+                tokenNumber,
+                status: 'waiting',
+                createdAt: new Date().toISOString()
+            };
+
+            Storage.addBooking(booking);
+            alert(`Token Booked Successfully! Your Token Number is #${tokenNumber}`);
+            window.location.href = 'dashboard.html';
+        };
+
+        // Set min date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('booking-date').setAttribute('min', today);
+
+        renderServices();
+    </script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skip the Line | Modern Queue Management</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    </head>
+     <body>
+    <!-- Navbar -->
+    <header class="glass-nav">
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">
+                    <i class="fas fa-bolt"></i> SkipTheLine
+                </a>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="queue.html">Queue Status</a></li>
+                    <li><a href="booking.html">Book Now</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                    <li id="auth-link"><a href="auth.html" class="btn btn-outline">Login</a></li>
+                </ul>
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero section-padding animate-fade">
+        <div class="container">
+            <div class="grid grid-2"
+                style="display: flex; align-items: center; justify-content: space-between; gap: 50px;">
+                <div class="hero-content">
+                    <h1 style="font-size: 3.5rem; line-height: 1.1; margin-bottom: 20px;">
+                        Stop Waiting in <br><span class="gradient-text">Physical Queues</span>
+                    </h1>
+                    <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 30px; max-width: 500px;">
+                        Skip the line with our virtual queue management system. Book your token from anywhere and track
+                        your turn in real-time.
+                    </p>
+                    <div style="display: flex; gap: 15px;">
+                        <a href="booking.html" class="btn btn-primary">Book a Token <i
+                                class="fas fa-arrow-right"></i></a>
+                        <a href="#services" class="btn btn-outline">View Services</a>
+                    </div>
+                </div>
+                <div class="hero-image glass" style="padding: 20px; flex: 1; text-align: center;">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800"
+                        alt="Queue Visualization"
+                        style="width: 100%; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="section-padding">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 15px;">Our Serviced <span
+                        class="gradient-text">Industries</span></h2>
+                <p style="color: var(--text-muted);">We provide virtual queuing for various sectors to improve user
+                    experience.</p>
+            </div>
+            <div class="grid grid-3">
+                <div class="glass animate-fade" style="padding: 40px; text-align: center;">
+                    <i class="fas fa-hospital-user"
+                        style="font-size: 3rem; color: var(--primary); margin-bottom: 20px;"></i>
+                    <h3>Hospitals</h3>
+                    <p style="color: var(--text-muted); margin-top: 15px;">Avoid crowded waiting rooms and book doctor
+                        appointments instantly.</p>
+                </div>
+                <div class="glass animate-fade" style="padding: 40px; text-align: center; animation-delay: 0.2s;">
+                    <i class="fas fa-university"
+                        style="font-size: 3rem; color: var(--secondary); margin-bottom: 20px;"></i>
+                    <h3>Banks</h3>
+                    <p style="color: var(--text-muted); margin-top: 15px;">Secure your spot for cash deposits or
+                        consultations without the wait.</p>
+                </div>
+                <div class="glass animate-fade" style="padding: 40px; text-align: center; animation-delay: 0.4s;">
+                    <i class="fas fa-scissors" style="font-size: 3rem; color: var(--accent); margin-bottom: 20px;"></i>
+                    <h3>Salons</h3>
+                    <p style="color: var(--text-muted); margin-top: 15px;">Schedule your pamper session and arrive just
+                        in time for your turn.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Queue Highlight -->
+    <section class="section-padding glass" style="margin: 0 20px; border-radius: 40px;">
+        <div class="container">
+            <div class="grid grid-2"
+                style="display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px;">
+                <div>
+                    <h2>Live <span class="gradient-text">Real-Time</span> Tracking</h2>
+                    <p style="color: var(--text-muted); margin: 20px 0;">Get instant updates on the current token number
+                        and your estimated waiting time directly on your dashboard.</p>
+                    <ul style="list-style: none; margin-top: 20px;">
+                        <li style="margin-bottom: 15px;"><i class="fas fa-check-circle"
+                                style="color: var(--primary); margin-right: 10px;"></i> Estimated Wait Time Calculation
+                        </li>
+                        <li style="margin-bottom: 15px;"><i class="fas fa-check-circle"
+                                style="color: var(--primary); margin-right: 10px;"></i> Turn Arrival Notifications</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--primary); margin-right: 10px;"></i>
+                            One-Click Booking Reschedule</li>
+                    </ul>
+                </div>
+                <div class="glass" style="padding: 30px; text-align: center;">
+                    <div style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase;">Current Serving
+                    </div>
+                    <div id="current-token-display" style="font-size: 5rem; font-weight: 800; color: var(--primary);">
+                        #24</div>
+                    <div style="margin-top: 10px; color: var(--text-muted);">Next up: Token #25</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section-padding">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 15px;">Frequently Asked <span
+                        class="gradient-text">Questions</span></h2>
+                <p style="color: var(--text-muted);">Quick answers to the most common questions about SkipTheLine.</p>
+            </div>
+
+            <div class="faq-container">
+                <div class="faq-item glass">
+                    <div class="faq-question">
+                        <h4>How do I book a virtual token?</h4>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Simply click on the "Book Now" button, select your desired service (Hospital, Bank, etc.),
+                            and confirm your booking. You'll receive a unique token number instantly.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item glass">
+                    <div class="faq-question">
+                        <h4>Can I track my position in real-time?</h4>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes! Your dashboard shows the current serving token number and your estimated waiting time,
+                            updating in real-time as the queue progresses.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item glass">
+                    <div class="faq-question">
+                        <h4>Is my data secure?</h4>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Absolutely. We use industry-standard hashing (SHA-256) to protect your passwords and ensure
+                            your personal information is stored securely.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item glass">
+                    <div class="faq-question">
+                        <h4>What happens if I miss my turn?</h4>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>If you miss your turn, you may need to re-book a new token. We recommend arriving at the
+                            physical location at least 5-10 minutes before your estimated time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section-padding">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h2>What Our <span class="gradient-text">Users Say</span></h2>
+            </div>
+            <div class="grid grid-3">
+                <div class="glass" style="padding: 30px;">
+                    <p>"This app saved me 2 hours at the hospital today. I could wait comfortably at home!"</p>
+                    <div style="margin-top: 20px; display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary);"></div>
+                        <strong>Rahul Sharma</strong>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 30px;">
+                    <p>"The real-time tracking is incredibly accurate. I love the simple UI."</p>
+                    <div style="margin-top: 20px; display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--secondary);"></div>
+                        <strong>Priya Verma</strong>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 30px;">
+                    <p>"Best thing for bank visits. No more standing in those long annoying lines."</p>
+                    <div style="margin-top: 20px; display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent);"></div>
+                        <strong>Amit Das</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="#" class="logo" style="margin-bottom: 20px;">
+                        <i class="fas fa-bolt"></i> SkipTheLine
+                    </a>
+                    <p style="color: var(--text-muted);">Making queuing a thing of the past with modern virtual
+                        solutions.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="booking.html">Book Token</a></li>
+                        <li><a href="queue.html">Queue Status</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Contact Support</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <p style="color: var(--text-muted);">Email: support@skiptheline.com</p>
+                    <p style="color: var(--text-muted);">Phone: +1 234 567 890</p>
+                </div>
+            </div>
+            <div
+                style="text-align: center; margin-top: 40px; color: var(--text-muted); padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                &copy; 2026 SkipTheLine. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/storage.js"></script>
+    <script src="script.js"></script>
+    <script>
+
+        // FAQ Accordion Logic
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+
+                // Close all other items
+                faqItems.forEach(i => i.classList.remove('active'));
+
+                // Toggle current item
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+    </body>
+
+</html>
